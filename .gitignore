@@ -1,0 +1,30 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+
+# Local application data
+database/*.db
+database/*.db-shm
+database/*.db-wal
+videos/*
+!videos/.gitkeep
+!videos/sample_parking.mp4
+!videos/generate_sample_video.py
+models/*
+*.pt
+
+# Local project report may contain personal details
+AI_Based_Smart_Parking_System_Project_Report.pdf
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

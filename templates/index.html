@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f2">
+  <title>Parkwise | Campus Parking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="Parkwise dashboard">
+        <span class="brand-mark"><img src="{{ url_for('static', filename='images/parking-logo.svg') }}" alt=""></span>
+        <span><strong>parkwise</strong><small>CAMPUS PARKING</small></span>
+      </a>
+      <div class="side-section-label">Menu</div>
+      <a class="nav-link active" href="#overview"><span class="nav-icon">⌂</span> Overview</a>
+      <a class="nav-link" href="#live-feed"><span class="nav-icon">●</span> Live camera</a>
+      <a class="nav-link" href="#parking-map"><span class="nav-icon">▦</span> Parking spots</a>
+      <a class="nav-link" href="#activity"><span class="nav-icon">≡</span> Recent records</a>
+      <div class="side-spacer"></div>
+      <div class="simulation-note">
+        <span class="note-icon">i</span>
+        <div>        <strong>Demo mode</strong><p>Gate signs are just for this project. No real gate is connected.</p></div>
+      </div>
+      <div class="sidebar-footer"><span class="online-dot"></span> Local system <span class="version">v1.0</span></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <div class="breadcrumb">Parking <span>/</span> Overview</div>
+          <h1>Good day, operator <span class="wave">👋</span></h1>
+          <p class="top-subtitle">Here is what is happening in the parking area today.</p>
+        </div>
+        <div class="topbar-right">
+          <span class="system-pill"><span class="online-dot"></span> Everything looks good</span>
+          <div class="avatar">OP</div>
+        </div>
+      </header>
+
+      <nav class="workspace-tabs" role="tablist" aria-label="Parking workspace">
+        <button class="workspace-tab active" id="admin-tab" type="button" role="tab" aria-selected="true" aria-controls="admin-view" data-view="admin-view">Parking Monitor</button>
+        <button class="workspace-tab" id="driver-tab" type="button" role="tab" aria-selected="false" aria-controls="portal-view" data-view="portal-view">Book a Parking Spot</button>
+      </nav>
+
+      <div id="admin-view" class="workspace-view">
+      <section id="overview" class="stats-grid" aria-label="Parking statistics">
+        <article class="stat-card">
+          <div class="stat-top"><span class="stat-label">Total spaces</span><span class="stat-icon blue">▦</span></div>
+          <div class="stat-value" id="total-spaces">—</div>          <div class="stat-foot">Parking spots in this area</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span class="stat-label">Available</span><span class="stat-icon green">↗</span></div>
+          <div class="stat-value" id="available-spaces">—</div>          <div class="stat-foot"><span class="status-text green-text">Open for vehicles</span></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span class="stat-label">Occupied</span><span class="stat-icon red">▣</span></div>
+          <div class="stat-value" id="occupied-spaces">—</div><div class="stat-foot"><span id="occupancy-percent">0%</span> facility occupancy</div>
+        </article>
+        <article class="stat-card occupancy-card">
+          <div class="stat-top"><span class="stat-label">Capacity status</span><span class="stat-icon violet">⌁</span></div>
+          <div class="capacity-line"><strong id="capacity-label">Available</strong><span id="capacity-fraction">0 / 0</span></div>
+          <div class="progress-track"><span id="capacity-bar"></span></div>
+          <div class="stat-foot">Live detections and reservations</div>
+        </article>
+      </section>
+
+      <section class="primary-grid">
+        <article id="live-feed" class="panel video-panel">
+          <div class="panel-heading">
+            <div><div class="eyebrow">CAMERA INPUT</div><h2>Live vehicle detection</h2></div>
+            <span class="live-badge"><span class="pulse-dot"></span><span id="video-state">STOPPED</span></span>
+          </div>
+          <div class="video-stage">
+            <img id="video-feed" src="/video_feed" alt="Processed CCTV camera stream">
+            <div class="camera-topline"><span class="camera-label"><i></i> CAM-01 <b>•</b> MAIN PARKING LOT</span><span class="camera-rec"><i></i> LIVE MONITOR</span></div>
+            <div class="camera-clock" id="camera-clock">--:--:--</div>
+            <div class="camera-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div id="video-error" class="video-error hidden"></div>
+          </div>
+          <div class="video-meta"><span><span class="meta-dot"></span><span id="source-name">No video selected</span></span><span id="frame-count">0 frames processed</span></div>
+          <div class="video-controls">
+            <button id="sample-button" class="button button-secondary">▶ <span>Load Sample Video</span></button>
+            <label class="upload-button" for="video-file">↑ <span>Upload Video</span></label>
+            <input id="video-file" type="file" accept=".mp4,.avi,.mov,.mkv,video/mp4,video/x-msvideo,video/quicktime,video/x-matroska">
+            <button id="start-button" class="button button-primary">▶ <span>Start processing</span></button>
+            <button id="pause-button" class="button button-secondary" disabled>Ⅱ <span>Pause</span></button>
+            <button id="stop-button" class="button button-quiet" disabled>■ <span>Stop</span></button>
+          </div>
+          <div class="video-help">MP4, AVI, MOV, MKV · Max 200 MB · YOLOv8 Nano runs locally on CPU</div>
+        </article>
+
+        <article class="panel detection-panel">
+          <div class="panel-heading">
+            <div><div class="eyebrow">CAMERA CHECK</div><h2>Vehicles found</h2></div>
+            <span class="count-badge" id="detected-count">0</span>
+          </div>
+          <div class="detector-summary"><span class="detector-symbol">◉</span><div><strong>Camera detector</strong><small>Cars, bikes, buses and trucks</small></div><span class="model-indicator"></span></div>
+          <div id="detection-list" class="detection-list"><div class="empty-state">Start a video to see detections here.</div></div>
+          <div class="detection-footer"><span>Latest frame</span><span class="footer-live"><i></i> UPDATING</span></div>
+        </article>
+      </section>
+
+      <section class="secondary-grid">
+        <article id="parking-map" class="panel slots-panel">
+          <div class="panel-heading">
+            <div><div class="eyebrow">FACILITY LAYOUT</div><h2>Parking slot status</h2></div>
+            <span class="slot-legend"><i class="legend-free"></i> Available <i class="legend-taken"></i> Occupied <i class="legend-reserved"></i> Reserved</span>
+          </div>
+          <div id="slot-grid" class="slot-grid" aria-live="polite"></div>
+          <div class="slot-panel-footer"><span><span class="online-dot"></span> Occupancy synchronized automatically</span><span id="slot-summary">Loading slots…</span></div>
+        </article>
+        <article class="panel gates-panel">
+          <div class="panel-heading">
+            <div><div class="eyebrow">AUTOMATION STATUS</div><h2>Gate control</h2></div>
+            <span class="simulated-badge">SIMULATED</span>
+          </div>
+          <div class="gate-row"><span class="gate-icon">↪</span><div class="gate-name"><strong>Entry gate</strong><small>Capacity-based status</small></div><span id="entry-gate" class="gate-state">—</span></div>
+          <div class="gate-row"><span class="gate-icon exit-icon">↩</span><div class="gate-name"><strong>Exit gate</strong><small>Occupancy-based status</small></div><span id="exit-gate" class="gate-state">—</span></div>
+          <div id="capacity-alert" class="capacity-alert hidden">⚠ Parking capacity reached. Entry gate status is CLOSED.</div>
+          <div class="gate-disclaimer">Status only — this project does not control physical barriers.</div>
+        </article>
+      </section>
+
+      <section class="analytics-grid" aria-label="Parking analytics">
+        <article class="panel chart-panel">
+          <div class="panel-heading"><div><div class="eyebrow">LIVE CAPACITY</div><h2>Occupancy overview</h2></div><span class="refresh-label">Auto-refresh</span></div>
+          <div class="chart-wrap"><canvas id="occupancy-chart" aria-label="Available, occupied, and reserved parking spaces"></canvas></div>
+          <div class="chart-legend"><span><i class="legend-free"></i> Available <strong id="chart-available">0</strong></span><span><i class="legend-taken"></i> Occupied <strong id="chart-occupied">0</strong></span><span><i class="legend-reserved"></i> Reserved <strong id="chart-reserved">0</strong></span></div>
+        </article>
+        <article class="panel chart-panel">
+          <div class="panel-heading"><div><div class="eyebrow">VEHICLE INSIGHTS</div><h2>Vehicle type breakdown</h2></div><span class="count-badge">LIVE</span></div>
+          <div class="chart-wrap vehicle-chart-wrap"><canvas id="vehicle-chart" aria-label="Detected vehicle totals by type"></canvas></div>
+        </article>
+      </section>
+
+      <section id="activity" class="panel activity-panel">
+        <div class="panel-heading activity-heading">
+          <div><div class="eyebrow">DATABASE RECORDS</div><h2>Recent activity</h2></div>
+          <div class="activity-actions"><span class="refresh-label"><span class="online-dot"></span> Auto-refresh · 2 sec</span><a class="button button-secondary" href="/api/logs.csv">↓ <span>Export Logs (CSV)</span></a></div>
+        </div>
+        <div class="activity-columns">
+          <div class="activity-column"><h3>Entry records <span class="column-mark entry-mark">↘</span></h3><div id="entry-list" class="record-list"></div></div>
+          <div class="activity-column"><h3>Exit records <span class="column-mark exit-mark">↗</span></h3><div id="exit-list" class="record-list"></div></div>
+          <div class="activity-column"><h3>System activity <span class="column-mark activity-mark">◷</span></h3><div id="activity-list" class="record-list"></div></div>
+        </div>
+      </section>
+      <footer class="page-footer">Parkwise parking dashboard <span>·</span> Student project demo</footer>
+      </div>
+
+      <section id="portal-view" class="workspace-view portal-view hidden" role="tabpanel" aria-labelledby="driver-tab">
+        <div class="portal-heading">
+          <div><div class="eyebrow">DRIVER SERVICES</div><h2>Find your parking space</h2><p>Choose an available space to reserve. Your pass is saved locally in the facility database.</p></div>
+          <div class="rate-card"><span>STANDARD RATE</span><strong>Rs 30 <small>/ hour</small></strong><small>Minimum charge Rs 30</small></div>
+        </div>
+        <section class="portal-layout">
+          <article class="panel portal-slots-panel">
+            <div class="panel-heading">
+              <div><div class="eyebrow">LIVE AVAILABILITY</div><h2>Parking lot map</h2></div>
+              <span class="refresh-label"><span class="online-dot"></span> Live</span>
+            </div>
+            <div class="slot-legend portal-legend"><i class="legend-free"></i> Available <i class="legend-taken"></i> Occupied <i class="legend-reserved"></i> Reserved</div>
+            <div id="portal-slot-grid" class="slot-grid portal-slot-grid" aria-live="polite"></div>
+            <div class="slot-panel-footer"><span>Tap an available slot to reserve it</span><span id="portal-slot-summary">Loading slots…</span></div>
+          </article>
+          <article class="panel bookings-panel">
+            <div class="panel-heading"><div><div class="eyebrow">YOUR VISITS</div><h2>Active bookings</h2></div><span class="count-badge" id="booking-count">0</span></div>
+            <div id="booking-list" class="booking-list"><div class="record-empty">No active bookings</div></div>
+          </article>
+        </section>
+        <article id="parking-pass" class="panel pass-panel hidden" aria-live="polite">
+          <div class="panel-heading"><div><div class="eyebrow">DIGITAL PARKING PASS</div><h2 id="pass-title">Booking confirmed</h2></div><span class="pass-status" id="pass-status">ACTIVE</span></div>
+          <div class="pass-card">
+            <div class="pass-details">
+              <div class="pass-booking-id"><span>BOOKING ID</span><strong id="pass-booking-id">—</strong></div>
+              <div class="pass-info-grid"><div><span>SLOT NUMBER</span><strong id="pass-slot">—</strong></div><div><span>ENTRY TIME</span><strong id="pass-entry">—</strong></div><div><span>VEHICLE</span><strong id="pass-vehicle">—</strong></div><div class="pass-fee hidden" id="pass-fee-wrap"><span>TOTAL FEE</span><strong id="pass-fee">—</strong></div></div>
+            </div>
+            <div class="pass-code-wrap"><canvas id="pass-code" width="126" height="126" aria-label="Decorative QR-style pass visual"></canvas><small>SHOW AT ENTRY</small></div>
+          </div>
+        </article>
+        <footer class="page-footer">Parkwise Driver Portal <span>·</span> Parking fees are calculated at checkout</footer>
+      </section>
+    </main>
+  </div>
+  <dialog id="booking-dialog" class="booking-dialog">
+    <form id="booking-form" class="booking-form">
+      <div class="dialog-heading"><div><div class="eyebrow">RESERVE YOUR SPACE</div><h2>Book Parking Slot</h2></div><button id="dialog-close" class="icon-button" type="button" aria-label="Close booking dialog">×</button></div>
+      <p class="dialog-slot-label">Selected slot <strong id="booking-slot-label">—</strong></p>
+      <input id="booking-slot-id" name="slot_id" type="hidden">
+      <label>Vehicle Number<input name="vehicle_number" autocomplete="off" maxlength="20" placeholder="e.g. MH 02 AB 1234" required></label>
+      <label>Driver Name<input name="driver_name" autocomplete="name" maxlength="100" placeholder="Full name" required></label>
+      <label>Phone<input name="phone" type="tel" autocomplete="tel" maxlength="24" placeholder="+91 98765 43210" required></label>
+      <label>Vehicle Type<select name="vehicle_type" required><option value="">Select vehicle type</option><option value="car">Car</option><option value="motorcycle">Motorcycle</option><option value="bus">Bus</option><option value="truck">Truck</option></select></label>
+      <div class="dialog-actions"><button class="button button-quiet" id="dialog-cancel" type="button">Cancel</button><button class="button button-primary" type="submit">Confirm Booking</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+</body>
+</html>

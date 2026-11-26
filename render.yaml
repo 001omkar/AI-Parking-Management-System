@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: ai-parking-management-system
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: "gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120 app:app"
+    healthCheckPath: /api/health
+    envVars:
+      - key: PARKING_REQUIRE_AUTH
+        value: "true"
+      - key: PARKING_DEMO_PASSWORD
+        sync: false
+      - key: PARKING_DATABASE
+        value: /tmp/parking-data/parking.db
+      - key: PARKING_VIDEO_DIR
+        value: /tmp/parking-data/videos
